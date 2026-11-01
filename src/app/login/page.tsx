@@ -1,0 +1,59 @@
+"use client";
+
+import { useActionState } from "react";
+import { loginAction } from "./actions";
+
+export default function LoginPage() {
+  const [error, formAction, pending] = useActionState(loginAction, null);
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-semibold text-neutral-900">Espace professionnel</h1>
+          <p className="mt-1 text-sm text-neutral-500">Connecte-toi pour gérer ton planning.</p>
+        </div>
+
+        <form action={formAction} className="space-y-4">
+          <div>
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-neutral-700">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="mb-1 block text-sm font-medium text-neutral-700">
+              Mot de passe
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900"
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={pending}
+            className="w-full rounded-xl bg-neutral-900 px-4 py-3 text-base font-medium text-white transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {pending ? "Connexion..." : "Se connecter"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

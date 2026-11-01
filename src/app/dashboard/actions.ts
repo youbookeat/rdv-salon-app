@@ -1,0 +1,196 @@
+"use server";
+
+import { nanoid } from "nanoid";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { addMinutes } from "date-fns";
+import { prisma } from "@/lib/prisma";
+import { destroySession } from "@/lib/session";
+import { sendMail } from "@/lib/mail";
+import { hhmmToMinutes } from "@/lib/format";
+import { requireProfessional } from "./actions.shared";
+
+const BASE_URL = process.env.APP_BASE_URL ?? "http://localhost:3000";
+
+export async function logoutAction() {
+  await destroySession();
+  redirect("/login");
+}
+
+// ---------- Clientes ----------
+
+export async function addClient(formData: FormData) {
+  const professional = await requireProfessional();
+
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim() || null;
+
+  if (!firstName || !phone) return;
+
+  const token = nanoid(24);
+  const client = await prisma.client.create({
+    data: { professionalId: professional.id, firstName, lastName, phone, email, token },
+  });
+
+  const bookingLink = `${BASE_URL}/c/${client.token}`;
+  if (email) {
+    await sendMail({
+      to: email,
+      subject: `${professional.businessName} — ton lien de réservation`,
+      text: `Bonjour ${firstName},\n\n${professional.name} (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.\n\nVoici ton lien personnel, à garder précieusement :\n${bookingLink}\n\nA très vite !`,
+      html: `<p>Bonjour ${firstName},</p><p><strong>${professional.name}</strong> (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.</p><p>Voici ton lien personnel, à garder précieusement :<br/><a href="${bookingLink}">${bookingLink}</a></p><p>A très vite !</p>`,
+    });
+  }
+
+  revalidatePath("/dashboard/clients");
+}
+
+export async function removeClient(clientId: string) {
+  const professional = await requireProfessional();
+  await prisma.client.updateMany({
+    where: { id: clientId, professionalId: professional.id },
+    data: { status: "REMOVED" },
+  });
+  revalidatePath("/dashboard/clients");
+}
+
+export async function restoreClient(clientId: string) {
+  const professional = await requireProfessional();
+  await prisma.client.updateMany({
+    where: { id: clientId, professionalId: professional.id },
+    data: { status: "ACTIVE" },
+  });
+  revalidatePath("/dashboard/clients");
+}
+
+// ---------- Prestations ----------
+
+export async function createService(formData: FormData) {
+  const professional = await requireProfessional();
+  const name = String(formData.get("name") ?? "").trim();
+  const durationMinutes = Number(formData.get("durationMinutes"));
+  const price = Number(formData.get("price"));
+
+  if (!name || !durationMinutes || Number.isNaN(price)) return;
+
+  await prisma.service.create({
+    data: { professionalId: professional.id, name, durationMinutes, price },
+  });
+  revalidatePath("/dashboard/services");
+}
+
+export async function toggleServiceActive(serviceId: string) {
+  const professional = await requireProfessional();
+  const service = await prisma.service.findFirst({
+    where: { id: serviceId, professionalId: professional.id },
+  });
+  if (!service) return;
+
+  await prisma.service.update({
+    where: { id: service.id },
+    data: { active: !service.active },
+  });
+  revalidatePath("/dashboard/services");
+}
+
+// ---------- Horaires ----------
+
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
+
+export async function setWorkingHours(formData: FormData) {
+  const professional = await requireProfessional();
+
+  const rows: { professionalId: string; weekday: number; startMinutes: number; endMinutes: number }[] = [];
+
+  for (const weekday of WEEKDAYS) {
+    const closed = formData.get(`closed-${weekday}`) === "on";
+    if (closed) continue;
+
+    const start = String(formData.get(`start-${weekday}`) ?? "");
+    const end = String(formData.get(`end-${weekday}`) ?? "");
+    if (!start || !end) continue;
+
+    const startMinutes = hhmmToMinutes(start);
+    const endMinutes = hhmmToMinutes(end);
+    if (endMinutes <= startMinutes) continue;
+
+    rows.push({ professionalId: professional.id, weekday, startMinutes, endMinutes });
+  }
+
+  await prisma.$transaction([
+    prisma.workingHour.deleteMany({ where: { professionalId: professional.id } }),
+    prisma.workingHour.createMany({ data: rows }),
+  ]);
+
+  revalidatePath("/dashboard/hours");
+}
+
+export async function addBlock(formData: FormData) {
+  const professional = await requireProfessional();
+  const startAt = new Date(String(formData.get("startAt")));
+  const endAt = new Date(String(formData.get("endAt")));
+  const reason = String(formData.get("reason") ?? "").trim() || null;
+
+  if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt) return;
+
+  await prisma.availabilityBlock.create({
+    data: { professionalId: professional.id, startAt, endAt, reason },
+  });
+  revalidatePath("/dashboard/hours");
+}
+
+export async function deleteBlock(blockId: string) {
+  const professional = await requireProfessional();
+  await prisma.availabilityBlock.deleteMany({
+    where: { id: blockId, professionalId: professional.id },
+  });
+  revalidatePath("/dashboard/hours");
+}
+
+// ---------- Rendez-vous ----------
+
+export async function createManualAppointment(formData: FormData) {
+  const professional = await requireProfessional();
+  const clientId = String(formData.get("clientId") ?? "");
+  const serviceId = String(formData.get("serviceId") ?? "");
+  const startAt = new Date(String(formData.get("startAt")));
+  const redirectDate = String(formData.get("redirectDate") ?? "");
+
+  const [client, service] = await Promise.all([
+    prisma.client.findFirst({ where: { id: clientId, professionalId: professional.id, status: "ACTIVE" } }),
+    prisma.service.findFirst({ where: { id: serviceId, professionalId: professional.id, active: true } }),
+  ]);
+
+  if (client && service && !Number.isNaN(startAt.getTime())) {
+    const endAt = addMinutes(startAt, service.durationMinutes);
+
+    const conflict = await prisma.appointment.findFirst({
+      where: {
+        professionalId: professional.id,
+        status: "CONFIRMED",
+        startAt: { lt: endAt },
+        endAt: { gt: startAt },
+      },
+    });
+
+    if (!conflict) {
+      await prisma.appointment.create({
+        data: { professionalId: professional.id, serviceId, clientId, startAt, endAt },
+      });
+    }
+  }
+
+  revalidatePath("/dashboard");
+  redirect(redirectDate ? `/dashboard?date=${redirectDate}` : "/dashboard");
+}
+
+export async function cancelAppointmentByProfessional(appointmentId: string) {
+  const professional = await requireProfessional();
+  await prisma.appointment.updateMany({
+    where: { id: appointmentId, professionalId: professional.id },
+    data: { status: "CANCELLED" },
+  });
+  revalidatePath("/dashboard");
+}

@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Professional {
+  id           String   @id @default(cuid())
+  name         String
+  businessName String
+  email        String   @unique
+  passwordHash String
+  accentColor  String   @default("#d94f70")
+  slug         String   @unique
+  createdAt    DateTime @default(now())
+
+  services       Service[]
+  clients        Client[]
+  workingHours   WorkingHour[]
+  blocks         AvailabilityBlock[]
+  appointments   Appointment[]
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  professionalId  String
+  professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  name            String
+  durationMinutes Int
+  price           Float
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  appointments Appointment[]
+}
+
+// Recurring weekly availability. One row = one open time range on one weekday.
+// weekday: 0 = Sunday ... 6 = Saturday. Several rows on the same weekday are allowed
+// (e.g. 09:00-12:00 and 14:00-19:00). No row for a weekday = closed that day.
+model WorkingHour {
+  id             String   @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  weekday        Int
+  startMinutes   Int
+  endMinutes     Int
+}
+
+// A one-off blocked period (vacation, appointment-free slot, closed afternoon...).
+model AvailabilityBlock {
+  id             String   @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  startAt        DateTime
+  endAt          DateTime
+  reason         String?
+  createdAt      DateTime @default(now())
+}
+
+enum ClientStatus {
+  ACTIVE
+  REMOVED
+}
+
+model Client {
+  id             String       @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  firstName      String
+  lastName       String
+  phone          String
+  email          String?
+  token          String       @unique
+  status         ClientStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now())
+
+  appointments Appointment[]
+
+  @@index([professionalId, status])
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Appointment {
+  id             String            @id @default(cuid())
+  professionalId String
+  professional   Professional      @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  serviceId      String
+  service        Service           @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  clientId       String
+  client         Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  startAt        DateTime
+  endAt          DateTime
+  status         AppointmentStatus @default(CONFIRMED)
+  createdAt      DateTime          @default(now())
+
+  @@index([professionalId, startAt])
+}

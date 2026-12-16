@@ -18,15 +18,13 @@ export async function findByPhone(_prev: LookupState, formData: FormData): Promi
     return { error: "Trop d'essais. Réessaie dans quelques minutes." };
   }
 
-  const clients = await prisma.client.findMany({ include: { professional: true } });
-  const matches = clients.filter((c) => internationalNumber(c.phone) === phone);
-  // A block applies to the number, even if the same professional has it on a second record.
-  const blockedBy = new Set(
-    matches.filter((c) => c.status === "REMOVED").map((c) => c.professionalId)
-  );
-  const allowed = matches.filter((c) => !blockedBy.has(c.professionalId));
+  const clients = await prisma.client.findMany({
+    where: { status: "ACTIVE" },
+    include: { professional: true },
+  });
+  const allowed = clients.filter((c) => internationalNumber(c.phone) === phone);
 
-  // Same answer for an unknown number and a blocked one.
+  // Same answer for an unknown number and a deleted client.
   if (allowed.length === 0) {
     return {
       error: "Ce numéro n'est pas reconnu. Demande à ta professionnelle de t'ajouter.",

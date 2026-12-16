@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireProfessional } from "../actions.shared";
-import { addClient, removeClient, restoreClient } from "../actions";
+import { addClient, removeClient } from "../actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ShareLink } from "./share-link";
 
@@ -13,12 +13,9 @@ export default async function ClientsPage({
   const professional = await requireProfessional();
 
   const clients = await prisma.client.findMany({
-    where: { professionalId: professional.id },
-    orderBy: [{ status: "asc" }, { firstName: "asc" }],
+    where: { professionalId: professional.id, status: "ACTIVE" },
+    orderBy: { firstName: "asc" },
   });
-
-  const active = clients.filter((c) => c.status === "ACTIVE");
-  const removed = clients.filter((c) => c.status === "REMOVED");
 
   return (
     <div className="space-y-6">
@@ -26,14 +23,14 @@ export default async function ClientsPage({
         <h1 className="text-lg font-semibold">Mes clientes</h1>
         <p className="text-sm text-neutral-500">
           Seules les clientes ajoutées ici peuvent réserver en ligne, avec leur numéro de
-          téléphone. Tu peux en bloquer une à tout moment.
+          téléphone.
         </p>
       </div>
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-          {error === "blocked"
-            ? "Ce numéro est bloqué. Débloque la cliente en bas de page si tu veux l'accepter."
+          {error === "exists"
+            ? "Ce numéro est déjà dans tes clientes."
             : "Entre un prénom et un numéro de téléphone complet."}
         </p>
       )}
@@ -74,10 +71,10 @@ export default async function ClientsPage({
       </form>
 
       <div className="space-y-2">
-        <p className="text-sm font-medium text-neutral-700">Clientes actives ({active.length})</p>
-        {active.length === 0 && <p className="text-sm text-neutral-400">Aucune cliente pour le moment.</p>}
+        <p className="text-sm font-medium text-neutral-700">Clientes ({clients.length})</p>
+        {clients.length === 0 && <p className="text-sm text-neutral-400">Aucune cliente pour le moment.</p>}
         <ul className="space-y-2">
-          {active.map((client) => (
+          {clients.map((client) => (
             <li key={client.id} className="rounded-xl border border-neutral-200 bg-white p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -88,10 +85,10 @@ export default async function ClientsPage({
                 </div>
                 <form action={removeClient.bind(null, client.id)}>
                   <ConfirmButton
-                    question={`Bloquer ${client.firstName} ? Elle ne pourra plus réserver. Ses rendez-vous déjà pris restent au planning.`}
+                    question={`Supprimer ${client.firstName} ? Elle ne pourra plus prendre rendez-vous. Ses rendez-vous déjà pris restent au planning.`}
                     className="text-xs font-medium text-red-600 active:text-red-800"
                   >
-                    Bloquer
+                    Supprimer
                   </ConfirmButton>
                 </form>
               </div>
@@ -106,31 +103,6 @@ export default async function ClientsPage({
         </ul>
       </div>
 
-      {removed.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral-700">Clientes bloquées ({removed.length})</p>
-          <ul className="space-y-2">
-            {removed.map((client) => (
-              <li
-                key={client.id}
-                className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50 p-3"
-              >
-                <div>
-                  <p className="text-sm font-medium text-neutral-500">
-                    {client.firstName} {client.lastName}
-                  </p>
-                  <p className="text-xs text-neutral-400">{client.phone}</p>
-                </div>
-                <form action={restoreClient.bind(null, client.id)}>
-                  <button type="submit" className="text-xs font-medium text-(--accent)">
-                    Débloquer
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

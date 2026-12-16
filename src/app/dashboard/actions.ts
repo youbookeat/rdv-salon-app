@@ -36,19 +36,20 @@ export async function addClient(formData: FormData) {
   const number = internationalNumber(phone);
   if (!firstName || number.length < 9) redirect("/dashboard/clients?error=phone");
 
-  // A blocked number must be unblocked on purpose, not slip back in as a new client.
-  const existing = await prisma.client.findMany({
-    where: { professionalId: professional.id },
-    select: { phone: true, status: true },
-  });
-  if (existing.some((c) => c.status === "REMOVED" && internationalNumber(c.phone) === number)) {
-    redirect("/dashboard/clients?error=blocked");
-  }
+  // One record per number, so that deleting a client is enough to stop her booking.
+  const existing = (
+    await prisma.client.findMany({ where: { professionalId: professional.id } })
+  ).filter((c) => internationalNumber(c.phone) === number);
+  if (existing.some((c) => c.status === "ACTIVE")) redirect("/dashboard/clients?error=exists");
 
-  const token = nanoid(24);
-  const client = await prisma.client.create({
-    data: { professionalId: professional.id, firstName, lastName, phone, email, token },
-  });
+  // A new token, so the link she had before being deleted stays dead.
+  const data = { firstName, lastName, phone, email, token: nanoid(24) };
+  const client = existing[0]
+    ? await prisma.client.update({
+        where: { id: existing[0].id },
+        data: { ...data, status: "ACTIVE" },
+      })
+    : await prisma.client.create({ data: { ...data, professionalId: professional.id } });
 
   const bookingLink = `${BASE_URL}/c/${client.token}`;
   if (email) {
@@ -64,6 +65,7 @@ export async function addClient(formData: FormData) {
   redirect("/dashboard/clients");
 }
 
+// The row is only hidden, so appointments already booked stay in the planning.
 export async function removeClient(clientId: string) {
   const professional = await requireProfessional();
   await prisma.client.updateMany({
@@ -71,15 +73,7 @@ export async function removeClient(clientId: string) {
     data: { status: "REMOVED" },
   });
   revalidatePath("/dashboard/clients");
-}
-
-export async function restoreClient(clientId: string) {
-  const professional = await requireProfessional();
-  await prisma.client.updateMany({
-    where: { id: clientId, professionalId: professional.id },
-    data: { status: "ACTIVE" },
-  });
-  revalidatePath("/dashboard/clients");
+  redirect("/dashboard/clients");
 }
 
 // ---------- Prestations ----------

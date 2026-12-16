@@ -22,8 +22,8 @@ export default async function Home() {
         <SavedLinks />
         <PhoneForm />
         <p className="mt-3 text-xs text-neutral-500">
-          La réservation est réservée aux clientes du salon. Première fois ? Demande à ta
-          prothésiste ou à ta coiffeuse de t&apos;ajouter.
+          La réservation est réservée aux clientes du salon. Première fois ? Demande à ton
+          professionnel de t&apos;ajouter.
         </p>
       </section>
 

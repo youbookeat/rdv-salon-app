@@ -11,7 +11,7 @@ function secretValue() {
   return "dev-only-insecure-secret-change-me";
 }
 
-const secretKey = () => new TextEncoder().encode(secretValue());
+export const secretKey = () => new TextEncoder().encode(secretValue());
 
 type SessionPayload = {
   professionalId: string;
@@ -56,7 +56,8 @@ export async function getSession(): Promise<SessionPayload | null> {
 
   try {
     const { payload } = await jwtVerify<SessionPayload>(token, secretKey());
-    return payload;
+    // Other signed tokens (invitations) must not pass for a session.
+    return typeof payload.professionalId === "string" ? payload : null;
   } catch {
     return null;
   }

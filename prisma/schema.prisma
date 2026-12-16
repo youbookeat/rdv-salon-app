@@ -25,6 +25,10 @@ model Professional {
   resetTokenHash      String?
   resetTokenExpiresAt DateTime?
 
+  // When true, clients can only book on the dates listed in OpenDay.
+  onlyOpenDays Boolean @default(false)
+  openDays     OpenDay[]
+
   services       Service[]
   clients        Client[]
   workingHours   WorkingHour[]
@@ -55,6 +59,15 @@ model WorkingHour {
   weekday        Int
   startMinutes   Int
   endMinutes     Int
+}
+
+// A date opened to online booking, as "yyyy-MM-dd".
+model OpenDay {
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  day            String
+
+  @@id([professionalId, day])
 }
 
 // A one-off blocked period (vacation, appointment-free slot, closed afternoon...).

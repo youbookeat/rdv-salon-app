@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { addDays, startOfDay } from "date-fns";
+import { addDays, parseISO, startOfDay } from "date-fns";
 import { formatPrice, formatShortDay, formatTime } from "@/lib/format";
 import { bookAppointmentAction, getSlotsAction } from "./actions";
 
@@ -27,7 +27,15 @@ type Step = "service" | "date" | "time" | "confirm" | "done";
 
 const DAYS_AHEAD = 21;
 
-export function BookingWizard({ token, services }: { token: string; services: Service[] }) {
+export function BookingWizard({
+  token,
+  services,
+  openDays,
+}: {
+  token: string;
+  services: Service[];
+  openDays: string[] | null;
+}) {
   const [step, setStep] = useState<Step>("service");
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [date, setDate] = useState<Date>(startOfDay(new Date()));
@@ -40,8 +48,11 @@ export function BookingWizard({ token, services }: { token: string; services: Se
   const service = useMemo(() => services.find((s) => s.id === serviceId) ?? null, [services, serviceId]);
 
   const days = useMemo(
-    () => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(startOfDay(new Date()), i)),
-    []
+    () =>
+      openDays
+        ? openDays.map((day) => parseISO(day))
+        : Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(startOfDay(new Date()), i)),
+    [openDays]
   );
 
   useEffect(() => {
@@ -135,6 +146,9 @@ export function BookingWizard({ token, services }: { token: string; services: Se
       {service && (
         <section className="space-y-2">
           <StepTitle number={2}>Choisis une date</StepTitle>
+          {days.length === 0 && (
+            <p className="text-sm text-neutral-500">Aucune date ouverte pour le moment.</p>
+          )}
           <div className="flex gap-2 overflow-x-auto pb-1">
             {days.map((d) => {
               const active = d.getTime() === date.getTime();

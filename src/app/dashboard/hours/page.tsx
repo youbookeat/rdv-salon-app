@@ -27,7 +27,8 @@ export default async function HoursPage({
         <h1 className="text-lg font-semibold">Mes horaires</h1>
         <p className="text-sm text-neutral-500">
           Définis tes horaires habituels, puis bloque les dates ou créneaux exceptionnels
-          (congés, pause déjeuner, rendez-vous perso...).
+          (congés, pause déjeuner, rendez-vous perso...). Pour n&apos;ouvrir que certaines dates, va
+          dans Planning, puis Mois ou Année.
         </p>
       </div>
 

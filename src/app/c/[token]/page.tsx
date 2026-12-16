@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getActiveClientByToken } from "@/lib/client-access";
 import { formatDateTimeLong, formatPrice } from "@/lib/format";
+import { bookableDays } from "@/lib/open-days";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ForgetLink, RememberLink } from "@/components/saved-links";
 import { BookingWizard } from "./booking-wizard";
@@ -82,7 +83,11 @@ export default async function ClientBookingPage({
         </section>
       )}
 
-      <BookingWizard token={token} services={services} />
+      <BookingWizard
+        token={token}
+        services={services}
+        openDays={await bookableDays(client.professional)}
+      />
     </div>
   );
 }

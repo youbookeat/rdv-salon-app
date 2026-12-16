@@ -34,7 +34,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-28 pt-5">{children}</main>
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-28 pt-5 has-[[data-wide]]:max-w-4xl">{children}</main>
 
       <DashboardNav />
     </div>

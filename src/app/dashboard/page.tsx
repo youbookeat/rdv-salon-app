@@ -1,25 +1,40 @@
 import Link from "next/link";
-import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
+import { addDays, isValid, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { ConfirmButton } from "@/components/confirm-button";
+import { isDayOpen } from "@/lib/open-days";
 import { prisma } from "@/lib/prisma";
 import { formatDayLabel, formatPrice, formatTime, formatWeekdayShort } from "@/lib/format";
 import { requireProfessional } from "./actions.shared";
 import { cancelAppointmentByProfessional } from "./actions";
-
-function dateKey(date: Date) {
-  return format(date, "yyyy-MM-dd");
-}
+import { ViewSwitch, dateKey } from "./calendar";
+import { MonthView } from "./month-view";
+import { setDayOpen } from "./open-actions";
+import { YearView } from "./year-view";
 
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; vue?: string }>;
 }) {
   const professional = await requireProfessional();
-  const { date: dateParam } = await searchParams;
+  const { date: dateParam, vue } = await searchParams;
 
-  const day = startOfDay(dateParam ? parseISO(dateParam) : new Date());
+  const requested = dateParam ? parseISO(dateParam) : new Date();
+  const day = startOfDay(isValid(requested) ? requested : new Date());
+
+  if (vue === "mois" || vue === "annee") {
+    const PeriodView = vue === "mois" ? MonthView : YearView;
+    return (
+      // data-wide lets the layout give the calendar more room on large screens.
+      <div data-wide className="space-y-4">
+        <ViewSwitch view={vue} day={day} />
+        <PeriodView professional={professional} day={day} />
+      </div>
+    );
+  }
+
   const nextDay = addDays(day, 1);
+  const isOpen = await isDayOpen(professional.id, day);
   const prevKey = dateKey(addDays(day, -1));
   const nextKey = dateKey(addDays(day, 1));
   const todayKey = dateKey(new Date());
@@ -51,6 +66,8 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-4">
+      <ViewSwitch view="jour" day={day} />
+
       <div className="flex items-center justify-between">
         <Link
           href={`/dashboard?date=${prevKey}`}
@@ -101,6 +118,22 @@ export default async function DashboardPage({
           );
         })}
       </div>
+
+      {professional.onlyOpenDays && (
+        <div className="card flex items-center justify-between gap-3 rounded-2xl p-3">
+          <p className="text-sm">
+            {isOpen ? "Ouvert à la réservation" : "Fermé à la réservation"}
+          </p>
+          <form action={setDayOpen.bind(null, dateKey(day), !isOpen)}>
+            <button
+              type="submit"
+              className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium active:bg-neutral-100"
+            >
+              {isOpen ? "Fermer ce jour" : "Ouvrir ce jour"}
+            </button>
+          </form>
+        </div>
+      )}
 
       <Link
         href={`/dashboard/new-appointment?date=${dateKey(day)}`}

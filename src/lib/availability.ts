@@ -1,4 +1,5 @@
 import { addMinutes, isBefore, startOfDay } from "date-fns";
+import { isDayOpen } from "@/lib/open-days";
 import { prisma } from "@/lib/prisma";
 
 const SLOT_STEP_MINUTES = 15;
@@ -34,7 +35,7 @@ export async function getAvailableSlots(professionalId: string, serviceId: strin
   const service = await prisma.service.findFirst({
     where: { id: serviceId, professionalId, active: true },
   });
-  if (!service) return [];
+  if (!service || !(await isDayOpen(professionalId, date))) return [];
 
   const weekday = date.getDay();
   const dayStart = startOfDay(date);
@@ -76,7 +77,7 @@ export async function isSlotStillFree(
   const service = await prisma.service.findFirst({
     where: { id: serviceId, professionalId, active: true },
   });
-  if (!service) return false;
+  if (!service || !(await isDayOpen(professionalId, startAt))) return false;
 
   const endAt = addMinutes(startAt, service.durationMinutes);
   const dayStart = startOfDay(startAt);

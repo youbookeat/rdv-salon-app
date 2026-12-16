@@ -1,9 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { PrismaClient } from "../src/generated/prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma";
 
 const WEEKDAYS_OPEN = [1, 2, 3, 4, 5, 6]; // lundi -> samedi, fermé dimanche
 

@@ -1,7 +1,8 @@
 generator client {
   provider      = "prisma-client"
   output        = "../src/generated/prisma"
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  // No Rust query engine: its binary could not be located in Vercel's functions.
+  engineType    = "client"
 }
 
 datasource db {

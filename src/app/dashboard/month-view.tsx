@@ -111,7 +111,7 @@ export async function MonthView({
 
       <p className="text-center text-xs text-neutral-500">
         {total} rendez-vous ce mois-ci. Les jours grisés sont fermés à la réservation. Touche un
-        jour pour le voir, l&apos;ouvrir ou le fermer.
+        jour pour voir le détail{professional.onlyOpenDays && ", l'ouvrir ou le fermer"}.
       </p>
 
       <OpenCard professional={professional} />

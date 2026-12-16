@@ -12,10 +12,9 @@ export default async function Home() {
     <div className="page-glow flex min-h-screen flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-sm">
       <BrandMark />
-      <h1 className="text-center text-3xl leading-tight font-semibold text-balance">
+      <h1 className="mb-7 text-center text-3xl leading-tight font-semibold text-balance">
         Prends <span className="whitespace-nowrap">rendez-vous</span> au salon
       </h1>
-      <p className="mt-2 mb-7 text-center text-sm text-neutral-500">Ongles et coiffure, en quelques secondes.</p>
 
       <section className="card rounded-2xl p-5">
         <h2 className="mb-3 text-lg font-semibold">Je suis une cliente</h2>

@@ -5,7 +5,7 @@ import { changePassword, updateProfile, type FormState } from "./actions";
 
 const INPUT = "w-full rounded-xl border border-neutral-300 px-3 py-2.5";
 const SUBMIT =
-  "w-full rounded-xl bg-(--accent) px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60";
+  "w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60";
 
 function Message({ state }: { state: FormState }) {
   if (!state) return null;
@@ -31,7 +31,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   });
 
   return (
-    <form action={action} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+    <form action={action} className="space-y-3 card rounded-2xl p-4">
       <p className="text-sm font-medium">Mes informations</p>
       <label className="block text-xs text-neutral-500">
         Prénom
@@ -61,7 +61,7 @@ export function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, null);
 
   return (
-    <form action={action} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+    <form action={action} className="space-y-3 card rounded-2xl p-4">
       <p className="text-sm font-medium">Changer mon mot de passe</p>
       <input
         name="currentPassword"

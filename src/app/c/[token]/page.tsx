@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveClientByToken } from "@/lib/client-access";
 import { formatDateTimeLong, formatPrice } from "@/lib/format";
 import { ConfirmButton } from "@/components/confirm-button";
-import { RememberLink } from "@/components/saved-links";
+import { ForgetLink, RememberLink } from "@/components/saved-links";
 import { BookingWizard } from "./booking-wizard";
 import { cancelOwnAppointmentAction } from "./actions";
 
@@ -17,6 +17,7 @@ export default async function ClientBookingPage({
   if (!client) {
     return (
       <div className="flex min-h-screen items-center justify-center px-6 text-center">
+        <ForgetLink token={token} />
         <p className="text-sm text-neutral-500">
           Ce lien n&apos;est plus valide. Contacte directement ton professionnel pour en obtenir
           un nouveau.
@@ -39,16 +40,19 @@ export default async function ClientBookingPage({
 
   return (
     <div
-      className="min-h-screen pb-10"
+      className="page-glow mx-auto min-h-screen w-full max-w-lg min-w-0 pb-10"
       style={{ "--accent": client.professional.accentColor } as React.CSSProperties}
     >
       <RememberLink token={token} businessName={client.professional.businessName} />
-      <header className="px-5 pt-8 pb-4 text-center">
-        <p className="text-xs uppercase tracking-wide text-neutral-400">
+      <header className="px-5 pt-8 pb-5 text-center">
+        <span className="btn-accent mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full font-display text-2xl">
+          {client.professional.businessName.charAt(0).toUpperCase()}
+        </span>
+        <p className="text-xs font-medium tracking-[0.18em] text-neutral-500 uppercase">
           {client.professional.businessName}
         </p>
-        <h1 className="text-xl font-semibold">Bonjour {client.firstName} 👋</h1>
-        <p className="text-sm text-neutral-500">Réserve ton prochain rendez-vous</p>
+        <h1 className="mt-1 text-3xl font-semibold">Bonjour {client.firstName}</h1>
+        <p className="mt-1 text-sm text-neutral-500">Réserve ton prochain rendez-vous</p>
       </header>
 
       {upcoming.length > 0 && (
@@ -56,7 +60,7 @@ export default async function ClientBookingPage({
           <p className="text-sm font-medium text-neutral-700">Tes rendez-vous à venir</p>
           <ul className="space-y-2">
             {upcoming.map((appt) => (
-              <li key={appt.id} className="rounded-xl border border-neutral-200 bg-white p-3">
+              <li key={appt.id} className="card rounded-2xl p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-medium">{appt.service.name}</p>

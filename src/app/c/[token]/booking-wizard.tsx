@@ -12,6 +12,17 @@ type Service = {
   price: number;
 };
 
+function StepTitle({ number, children }: { number: number; children: string }) {
+  return (
+    <p className="flex items-center gap-2 pt-1 text-sm font-semibold text-neutral-700">
+      <span className="badge-accent flex h-6 w-6 items-center justify-center rounded-full text-xs">
+        {number}
+      </span>
+      {children}
+    </p>
+  );
+}
+
 type Step = "service" | "date" | "time" | "confirm" | "done";
 
 const DAYS_AHEAD = 21;
@@ -79,7 +90,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
         <button
           type="button"
           onClick={reset}
-          className="mt-4 w-full rounded-xl bg-(--accent) px-4 py-3 text-sm font-medium text-white active:scale-[0.98]"
+          className="mt-4 w-full rounded-xl btn-accent px-4 py-3 text-sm font-medium text-white active:scale-[0.98]"
         >
           Réserver un autre rendez-vous
         </button>
@@ -91,7 +102,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
     <div className="mx-5 space-y-4">
       {/* Step 1 — service */}
       <section className="space-y-2">
-        <p className="text-sm font-medium text-neutral-700">1. Choisis ta prestation</p>
+        <StepTitle number={1}>Choisis ta prestation</StepTitle>
         <div className="space-y-2">
           {services.map((s) => (
             <button
@@ -101,16 +112,17 @@ export function BookingWizard({ token, services }: { token: string; services: Se
                 setServiceId(s.id);
                 setStep("date");
               }}
-              className={`w-full rounded-xl border p-3 text-left ${
-                serviceId === s.id
-                  ? "border-(--accent) bg-(--accent)/5"
-                  : "border-neutral-200 bg-white"
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left ${
+                serviceId === s.id ? "border-2 border-(--accent) bg-(--accent)/5" : "card"
               }`}
             >
-              <p className="text-sm font-medium">{s.name}</p>
-              <p className="text-xs text-neutral-500">
-                {s.durationMinutes} min · {formatPrice(s.price)}
-              </p>
+              <span>
+                <span className="block text-sm font-semibold">{s.name}</span>
+                <span className="block text-xs text-neutral-500">{s.durationMinutes} min</span>
+              </span>
+              <span className="badge-accent shrink-0 rounded-full px-3 py-1 text-sm font-semibold">
+                {formatPrice(s.price)}
+              </span>
             </button>
           ))}
           {services.length === 0 && (
@@ -122,7 +134,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
       {/* Step 2 — date */}
       {service && (
         <section className="space-y-2">
-          <p className="text-sm font-medium text-neutral-700">2. Choisis une date</p>
+          <StepTitle number={2}>Choisis une date</StepTitle>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {days.map((d) => {
               const active = d.getTime() === date.getTime();
@@ -134,8 +146,8 @@ export function BookingWizard({ token, services }: { token: string; services: Se
                     setDate(d);
                     setStep("time");
                   }}
-                  className={`shrink-0 rounded-xl border px-3 py-2 text-center text-xs capitalize ${
-                    active ? "border-(--accent) bg-(--accent)/5" : "border-neutral-200 bg-white"
+                  className={`w-16 shrink-0 rounded-2xl px-2 py-2.5 text-center text-xs capitalize ${
+                    active ? "btn-accent font-semibold" : "card"
                   }`}
                 >
                   {formatShortDay(d)}
@@ -149,7 +161,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
       {/* Step 3 — time */}
       {service && (step === "time" || step === "confirm") && (
         <section className="space-y-2">
-          <p className="text-sm font-medium text-neutral-700">3. Choisis un créneau</p>
+          <StepTitle number={3}>Choisis un créneau</StepTitle>
           {loadingSlots && <p className="text-sm text-neutral-400">Chargement des créneaux...</p>}
           {!loadingSlots && slots.length === 0 && (
             <p className="text-sm text-neutral-400">
@@ -167,8 +179,8 @@ export function BookingWizard({ token, services }: { token: string; services: Se
                     setSelectedSlot(slotISO);
                     setStep("confirm");
                   }}
-                  className={`rounded-xl border py-2 text-sm ${
-                    active ? "border-(--accent) bg-(--accent)/5" : "border-neutral-200 bg-white"
+                  className={`rounded-xl py-2.5 text-sm font-medium ${
+                    active ? "btn-accent" : "card"
                   }`}
                 >
                   {formatTime(new Date(slotISO))}
@@ -181,7 +193,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
 
       {/* Step 4 — confirm */}
       {service && selectedSlot && step === "confirm" && (
-        <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+        <section className="space-y-3 card rounded-2xl p-4">
           <p className="text-sm font-medium">Récapitulatif</p>
           <p className="text-sm text-neutral-700">{service.name}</p>
           <p className="text-sm text-neutral-700">
@@ -201,7 +213,7 @@ export function BookingWizard({ token, services }: { token: string; services: Se
             type="button"
             onClick={handleConfirm}
             disabled={submitting}
-            className="w-full rounded-xl bg-(--accent) px-4 py-3 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60"
+            className="w-full rounded-xl btn-accent px-4 py-3 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60"
           >
             {submitting ? "Confirmation..." : "Confirmer le rendez-vous"}
           </button>

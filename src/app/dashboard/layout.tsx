@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { requireProfessional } from "./actions.shared";
 import { DashboardNav } from "./nav";
 import { LogoutButton } from "./logout-button";
@@ -7,24 +8,33 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   const professional = await requireProfessional();
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ "--accent": professional.accentColor } as React.CSSProperties}>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-(--accent)" />
-          <div>
-            <p className="text-sm font-semibold leading-tight">{professional.businessName}</p>
-            <p className="text-xs leading-tight text-neutral-500">{professional.name}</p>
+    <div
+      className="page-glow flex min-h-screen flex-col"
+      style={{ "--accent": professional.accentColor } as React.CSSProperties}
+    >
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-neutral-200 bg-white/90 px-4 py-3 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="btn-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-lg">
+            {professional.businessName.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-base leading-tight">{professional.businessName}</p>
+            <p className="truncate text-xs leading-tight text-neutral-500">{professional.name}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard/account" className="text-xs font-medium text-neutral-600">
-            ⚙️ Mon compte
+        <div className="flex shrink-0 items-center gap-3">
+          <Link
+            href="/dashboard/account"
+            className="flex items-center gap-1 text-xs font-medium text-neutral-600"
+          >
+            <Icon name="user" className="h-4 w-4" />
+            Compte
           </Link>
           <LogoutButton />
         </div>
       </header>
 
-      <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-28 pt-5">{children}</main>
 
       <DashboardNav />
     </div>

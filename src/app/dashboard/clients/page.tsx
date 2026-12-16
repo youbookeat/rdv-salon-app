@@ -35,7 +35,7 @@ export default async function ClientsPage({
         </p>
       )}
 
-      <form action={addClient} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+      <form action={addClient} className="space-y-3 card rounded-2xl p-4">
         <p className="text-sm font-medium">Ajouter une cliente</p>
         <div className="grid grid-cols-2 gap-2">
           <input
@@ -64,7 +64,7 @@ export default async function ClientsPage({
         />
         <button
           type="submit"
-          className="w-full rounded-xl bg-(--accent) px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
+          className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
         >
           Ajouter et générer son lien
         </button>
@@ -75,7 +75,7 @@ export default async function ClientsPage({
         {clients.length === 0 && <p className="text-sm text-neutral-400">Aucune cliente pour le moment.</p>}
         <ul className="space-y-2">
           {clients.map((client) => (
-            <li key={client.id} className="rounded-xl border border-neutral-200 bg-white p-3">
+            <li key={client.id} className="card rounded-2xl p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium">

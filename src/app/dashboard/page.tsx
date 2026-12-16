@@ -104,7 +104,7 @@ export default async function DashboardPage({
 
       <Link
         href={`/dashboard/new-appointment?date=${dateKey(day)}`}
-        className="block w-full rounded-xl bg-(--accent) px-4 py-3 text-center text-sm font-medium text-white active:scale-[0.98]"
+        className="block w-full rounded-xl btn-accent px-4 py-3 text-center text-sm font-medium text-white active:scale-[0.98]"
       >
         + Ajouter un rendez-vous
       </Link>
@@ -116,7 +116,7 @@ export default async function DashboardPage({
       ) : (
         <ul className="space-y-2">
           {appointments.map((appt) => (
-            <li key={appt.id} className="rounded-xl border border-neutral-200 bg-white p-3">
+            <li key={appt.id} className="card rounded-2xl p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold">

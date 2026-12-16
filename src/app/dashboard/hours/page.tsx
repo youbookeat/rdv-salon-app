@@ -31,7 +31,7 @@ export default async function HoursPage({
         </p>
       </div>
 
-      <form action={setWorkingHours} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+      <form action={setWorkingHours} className="space-y-3 card rounded-2xl p-4">
         <p className="text-sm font-medium">Horaires habituels</p>
         {WEEKDAY_LABELS.map((label, weekday) => {
           const ranges = workingHours.filter((wh) => wh.weekday === weekday);
@@ -97,13 +97,13 @@ export default async function HoursPage({
         )}
         <button
           type="submit"
-          className="w-full rounded-xl bg-(--accent) px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
+          className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
         >
           Enregistrer les horaires
         </button>
       </form>
 
-      <form action={addBlock} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+      <form action={addBlock} className="space-y-3 card rounded-2xl p-4">
         <p className="text-sm font-medium">Bloquer une période</p>
         <div className="grid grid-cols-1 gap-2">
           <label className="text-xs text-neutral-500">Du</label>
@@ -128,7 +128,7 @@ export default async function HoursPage({
         />
         <button
           type="submit"
-          className="w-full rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
+          className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
         >
           Bloquer cette période
         </button>
@@ -143,7 +143,7 @@ export default async function HoursPage({
           {blocks.map((block) => (
             <li
               key={block.id}
-              className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3"
+              className="flex items-center justify-between card rounded-2xl p-3"
             >
               <div>
                 <p className="text-sm font-medium">

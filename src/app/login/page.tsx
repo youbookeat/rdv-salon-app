@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/icons";
 import { useActionState } from "react";
 import { loginAction } from "./actions";
 
@@ -8,14 +9,15 @@ export default function LoginPage() {
   const [error, formAction, pending] = useActionState(loginAction, null);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <div className="page-glow flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-neutral-900">Espace professionnel</h1>
+        <div className="mb-7 text-center">
+          <BrandMark />
+          <h1 className="text-3xl font-semibold text-neutral-900">Espace professionnel</h1>
           <p className="mt-1 text-sm text-neutral-500">Connecte-toi pour gérer ton planning.</p>
         </div>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} className="card space-y-4 rounded-2xl p-5">
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-neutral-700">
               Email
@@ -49,7 +51,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-xl bg-neutral-900 px-4 py-3 text-base font-medium text-white transition active:scale-[0.98] disabled:opacity-60"
+            className="w-full rounded-xl btn-accent px-4 py-3 text-base font-medium text-white transition active:scale-[0.98] disabled:opacity-60"
           >
             {pending ? "Connexion..." : "Se connecter"}
           </button>

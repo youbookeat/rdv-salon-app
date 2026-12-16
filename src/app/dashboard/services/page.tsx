@@ -18,7 +18,7 @@ export default async function ServicesPage() {
         <p className="text-sm text-neutral-500">Durée et prix de chaque prestation proposée.</p>
       </div>
 
-      <form action={createService} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+      <form action={createService} className="space-y-3 card rounded-2xl p-4">
         <p className="text-sm font-medium">Nouvelle prestation</p>
         <input
           name="name"
@@ -48,7 +48,7 @@ export default async function ServicesPage() {
         </div>
         <button
           type="submit"
-          className="w-full rounded-xl bg-(--accent) px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
+          className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
         >
           Ajouter la prestation
         </button>
@@ -117,7 +117,7 @@ export default async function ServicesPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-neutral-900 py-2 text-sm font-medium text-white"
+                  className="w-full rounded-xl btn-accent py-2 text-sm font-medium"
                 >
                   Enregistrer
                 </button>

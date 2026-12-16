@@ -28,7 +28,7 @@ export function PhoneForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-xl bg-neutral-900 px-4 py-3 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60"
+          className="w-full rounded-xl btn-accent px-4 py-3 text-sm font-medium text-white active:scale-[0.98] disabled:opacity-60"
         >
           {pending ? "Recherche..." : "Prendre rendez-vous"}
         </button>

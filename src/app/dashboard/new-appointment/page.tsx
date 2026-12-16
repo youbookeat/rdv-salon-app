@@ -90,7 +90,7 @@ export default async function NewAppointmentPage({
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-(--accent) px-4 py-3 text-center text-sm font-medium text-white active:scale-[0.98]"
+            className="w-full rounded-xl btn-accent px-4 py-3 text-center text-sm font-medium text-white active:scale-[0.98]"
           >
             Créer le rendez-vous
           </button>

@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { BrandMark } from "@/components/icons";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { loginAction } from "./actions";
 
 export default function LoginPage() {
   const [error, formAction, pending] = useActionState(loginAction, null);
+  // Controlled, because React resets uncontrolled fields after a form action.
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
 
   return (
     <div className="page-glow flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -27,6 +31,8 @@ export default function LoginPage() {
               name="email"
               type="email"
               autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900"
             />
@@ -39,11 +45,23 @@ export default function LoginPage() {
             <input
               id="password"
               name="password"
-              type="password"
+              type={visible ? "text" : "password"}
               autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
               className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-neutral-900"
             />
+            <button
+              type="button"
+              onClick={() => setVisible(!visible)}
+              className="mt-1 py-1 text-sm text-neutral-600 underline"
+            >
+              {visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            </button>
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}

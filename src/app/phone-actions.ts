@@ -5,12 +5,13 @@ import { allowLookup } from "@/lib/lookup-limit";
 import { internationalNumber } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 
-export type LookupState = {
-  error?: string;
-  choices?: { token: string; label: string }[];
-} | null;
+export type LookupState = { error: string } | null;
 
-export async function findByPhone(_prev: LookupState, formData: FormData): Promise<LookupState> {
+export async function findByPhone(
+  slug: string,
+  _prev: LookupState,
+  formData: FormData
+): Promise<LookupState> {
   const phone = internationalNumber(String(formData.get("phone") ?? ""));
   if (phone.length < 9) return { error: "Entre ton numéro de téléphone complet." };
 
@@ -19,23 +20,15 @@ export async function findByPhone(_prev: LookupState, formData: FormData): Promi
   }
 
   const clients = await prisma.client.findMany({
-    where: { status: "ACTIVE" },
-    include: { professional: true },
+    where: { status: "ACTIVE", professional: { slug } },
   });
-  const allowed = clients.filter((c) => internationalNumber(c.phone) === phone);
+  const client = clients.find((c) => internationalNumber(c.phone) === phone);
 
   // Same answer for an unknown number and a deleted client.
-  if (allowed.length === 0) {
+  if (!client) {
     return {
       error: "Ce numéro n'est pas reconnu. Demande à ta professionnelle de t'ajouter.",
     };
   }
-  if (allowed.length === 1) redirect(`/c/${allowed[0].token}`);
-
-  return {
-    choices: allowed.map((c) => ({
-      token: c.token,
-      label: `${c.professional.businessName} (${c.firstName})`,
-    })),
-  };
+  redirect(`/c/${client.token}`);
 }

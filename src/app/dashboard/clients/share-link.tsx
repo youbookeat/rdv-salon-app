@@ -6,23 +6,24 @@ import { internationalNumber } from "@/lib/phone";
 const BUTTON =
   "rounded-lg border border-neutral-200 py-2 text-xs font-medium text-neutral-600 active:bg-neutral-100";
 
+// Sends the professional's booking page. Without a client, she picks the contact in the app.
 export function ShareLink({
-  token,
-  firstName,
-  phone,
+  slug,
   businessName,
+  firstName,
+  phone = "",
 }: {
-  token: string;
-  firstName: string;
-  phone: string;
+  slug: string;
   businessName: string;
+  firstName?: string;
+  phone?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
-  const url = () => `${window.location.origin}/c/${token}`;
+  const url = () => `${window.location.origin}/p/${slug}`;
   const message = () =>
     encodeURIComponent(
-      `Bonjour ${firstName}, voici ton lien personnel pour réserver chez ${businessName} : ${url()}`
+      `Bonjour${firstName ? ` ${firstName}` : ""}, réserve ton rendez-vous chez ${businessName} avec ton numéro de téléphone : ${url()}`
     );
 
   async function copy() {
@@ -40,9 +41,10 @@ export function ShareLink({
       <button
         type="button"
         className={BUTTON}
-        onClick={() =>
-          window.open(`https://wa.me/${internationalNumber(phone)}?text=${message()}`, "_blank")
-        }
+        onClick={() => {
+          const number = phone ? internationalNumber(phone) : "";
+          window.open(`https://wa.me/${number}?text=${message()}`, "_blank");
+        }}
       >
         WhatsApp
       </button>

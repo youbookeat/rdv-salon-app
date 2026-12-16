@@ -51,13 +51,13 @@ export async function addClient(formData: FormData) {
       })
     : await prisma.client.create({ data: { ...data, professionalId: professional.id } });
 
-  const bookingLink = `${BASE_URL}/c/${client.token}`;
+  const bookingLink = `${BASE_URL}/p/${professional.slug}`;
   if (email) {
     await sendMail({
       to: email,
       subject: `${professional.businessName} — ton lien de réservation`,
-      text: `Bonjour ${firstName},\n\n${professional.name} (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.\n\nVoici ton lien personnel, à garder précieusement :\n${bookingLink}\n\nA très vite !`,
-      html: `<p>Bonjour ${firstName},</p><p><strong>${professional.name}</strong> (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.</p><p>Voici ton lien personnel, à garder précieusement :<br/><a href="${bookingLink}">${bookingLink}</a></p><p>A très vite !</p>`,
+      text: `Bonjour ${firstName},\n\n${professional.name} (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.\n\nRéserve ici avec ton numéro de téléphone :\n${bookingLink}\n\nA très vite !`,
+      html: `<p>Bonjour ${firstName},</p><p><strong>${professional.name}</strong> (${professional.businessName}) t'a ajoutée pour pouvoir réserver tes rendez-vous en ligne.</p><p>Réserve ici avec ton numéro de téléphone :<br/><a href="${bookingLink}">${bookingLink}</a></p><p>A très vite !</p>`,
     });
   }
 

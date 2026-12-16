@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { findByPhone } from "./phone-actions";
 
-export function PhoneForm() {
-  const [state, action, pending] = useActionState(findByPhone, null);
+export function PhoneForm({ slug }: { slug: string }) {
+  const [state, action, pending] = useActionState(findByPhone.bind(null, slug), null);
   const [phone, setPhone] = useState("");
 
   return (
@@ -38,21 +37,6 @@ export function PhoneForm() {
         <p role="alert" className="text-sm text-red-600">
           {state.error}
         </p>
-      )}
-
-      {state?.choices && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral-700">Chez qui veux-tu réserver ?</p>
-          {state.choices.map((choice) => (
-            <Link
-              key={choice.token}
-              href={`/c/${choice.token}`}
-              className="block rounded-xl border border-neutral-300 px-4 py-3 text-center text-sm font-medium"
-            >
-              {choice.label}
-            </Link>
-          ))}
-        </div>
       )}
     </div>
   );

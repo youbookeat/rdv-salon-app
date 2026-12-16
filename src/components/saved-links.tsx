@@ -55,8 +55,10 @@ function write(links: SavedLink[]) {
 
 const subscribe = () => () => {};
 
-export function SavedLinks() {
-  const links = parse(useSyncExternalStore(subscribe, read, () => "[]"));
+export function SavedLinks({ businessName }: { businessName: string }) {
+  const links = parse(useSyncExternalStore(subscribe, read, () => "[]")).filter(
+    (link) => link.businessName === businessName
+  );
   if (links.length === 0) return null;
 
   return (

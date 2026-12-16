@@ -27,6 +27,14 @@ export default async function ClientsPage({
         </p>
       </div>
 
+      <section className="card rounded-2xl p-4">
+        <p className="text-sm font-medium">Ma page de réservation</p>
+        <p className="text-xs text-neutral-500">
+          Envoie-la à tes clientes : elles réservent chez toi avec leur numéro.
+        </p>
+        <ShareLink slug={professional.slug} businessName={professional.businessName} />
+      </section>
+
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {error === "exists"
@@ -59,14 +67,14 @@ export default async function ClientsPage({
         <input
           name="email"
           type="email"
-          placeholder="Email (pour recevoir le lien)"
+          placeholder="Email (facultatif)"
           className="w-full rounded-xl border border-neutral-300 px-3 py-2.5"
         />
         <button
           type="submit"
           className="w-full rounded-xl btn-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
         >
-          Ajouter et générer son lien
+          Ajouter la cliente
         </button>
       </form>
 
@@ -93,7 +101,7 @@ export default async function ClientsPage({
                 </form>
               </div>
               <ShareLink
-                token={client.token}
+                slug={professional.slug}
                 firstName={client.firstName}
                 phone={client.phone}
                 businessName={professional.businessName}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "./actions";
 
@@ -53,6 +54,10 @@ export default function LoginPage() {
             {pending ? "Connexion..." : "Se connecter"}
           </button>
         </form>
+
+        <Link href="/" className="mt-6 block text-center text-sm text-neutral-600 underline">
+          Tu es une cliente ? C&apos;est par ici
+        </Link>
       </div>
     </div>
   );

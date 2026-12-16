@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveClientByToken } from "@/lib/client-access";
 import { formatDateTimeLong, formatPrice } from "@/lib/format";
 import { ConfirmButton } from "@/components/confirm-button";
+import { RememberLink } from "@/components/saved-links";
 import { BookingWizard } from "./booking-wizard";
 import { cancelOwnAppointmentAction } from "./actions";
 
@@ -41,6 +42,7 @@ export default async function ClientBookingPage({
       className="min-h-screen pb-10"
       style={{ "--accent": client.professional.accentColor } as React.CSSProperties}
     >
+      <RememberLink token={token} businessName={client.professional.businessName} />
       <header className="px-5 pt-8 pb-4 text-center">
         <p className="text-xs uppercase tracking-wide text-neutral-400">
           {client.professional.businessName}

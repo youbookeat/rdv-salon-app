@@ -21,6 +21,10 @@ model Professional {
   slug         String   @unique
   createdAt    DateTime @default(now())
 
+  // One-time link to choose a new password. Only the hash of the code is stored.
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+
   services       Service[]
   clients        Client[]
   workingHours   WorkingHour[]

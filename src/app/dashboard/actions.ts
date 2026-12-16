@@ -10,7 +10,11 @@ import { sendMail } from "@/lib/mail";
 import { hhmmToMinutes } from "@/lib/format";
 import { requireProfessional } from "./actions.shared";
 
-const BASE_URL = process.env.APP_BASE_URL ?? "http://localhost:3000";
+const BASE_URL =
+  process.env.APP_BASE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 export async function logoutAction() {
   await destroySession();

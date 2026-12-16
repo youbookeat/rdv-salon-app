@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { addDays, parseISO, startOfDay } from "date-fns";
+import { addMonths, format, getDaysInMonth, parseISO, startOfDay, startOfMonth } from "date-fns";
 import { formatPrice, formatShortDay, formatTime } from "@/lib/format";
 import { bookAppointmentAction, getSlotsAction } from "./actions";
 
@@ -25,7 +25,81 @@ function StepTitle({ number, children }: { number: number; children: string }) {
 
 type Step = "service" | "date" | "time" | "confirm" | "done";
 
-const DAYS_AHEAD = 21;
+const ARROW = "rounded-full border border-neutral-300 px-4 py-1.5 text-sm disabled:opacity-30";
+
+function DatePicker({
+  openDays,
+  selected,
+  onSelect,
+}: {
+  openDays: string[];
+  selected: Date | null;
+  onSelect: (date: Date) => void;
+}) {
+  const firstMonth = startOfMonth(parseISO(openDays[0]));
+  const lastMonth = startOfMonth(parseISO(openDays[openDays.length - 1]));
+  const [month, setMonth] = useState(firstMonth);
+  const open = new Set(openDays);
+  const blanks = (month.getDay() + 6) % 7;
+  const title = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(month);
+
+  return (
+    <div className="card space-y-2 rounded-2xl p-3">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Mois précédent"
+          disabled={month <= firstMonth}
+          onClick={() => setMonth(addMonths(month, -1))}
+          className={ARROW}
+        >
+          ←
+        </button>
+        <p className="text-sm font-semibold first-letter:uppercase">{title}</p>
+        <button
+          type="button"
+          aria-label="Mois suivant"
+          disabled={month >= lastMonth}
+          onClick={() => setMonth(addMonths(month, 1))}
+          className={ARROW}
+        >
+          →
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {["L", "M", "M", "J", "V", "S", "D"].map((initial, i) => (
+          <span key={i} className="text-[10px] text-neutral-500">
+            {initial}
+          </span>
+        ))}
+        {Array.from({ length: blanks }, (_, i) => (
+          <span key={`blank-${i}`} />
+        ))}
+        {Array.from({ length: getDaysInMonth(month) }, (_, i) => {
+          const day = new Date(month.getFullYear(), month.getMonth(), i + 1);
+          const active = selected?.getTime() === day.getTime();
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!open.has(format(day, "yyyy-MM-dd"))}
+              aria-label={formatShortDay(day)}
+              aria-pressed={active}
+              onClick={() => onSelect(day)}
+              className={`h-10 rounded-xl text-sm ${
+                active
+                  ? "btn-accent font-semibold"
+                  : "border border-neutral-200 bg-white font-medium disabled:border-transparent disabled:bg-neutral-100 disabled:font-normal disabled:text-neutral-400"
+              }`}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function BookingWizard({
   token,
@@ -34,7 +108,7 @@ export function BookingWizard({
 }: {
   token: string;
   services: Service[];
-  openDays: string[] | null;
+  openDays: string[];
 }) {
   const [step, setStep] = useState<Step>("service");
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -46,14 +120,6 @@ export function BookingWizard({
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   const service = useMemo(() => services.find((s) => s.id === serviceId) ?? null, [services, serviceId]);
-
-  const days = useMemo(
-    () =>
-      openDays
-        ? openDays.map((day) => parseISO(day))
-        : Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(startOfDay(new Date()), i)),
-    [openDays]
-  );
 
   useEffect(() => {
     if (step !== "date" && step !== "time") return;
@@ -146,29 +212,18 @@ export function BookingWizard({
       {service && (
         <section className="space-y-2">
           <StepTitle number={2}>Choisis une date</StepTitle>
-          {days.length === 0 && (
+          {openDays.length === 0 ? (
             <p className="text-sm text-neutral-500">Aucune date ouverte pour le moment.</p>
+          ) : (
+            <DatePicker
+              openDays={openDays}
+              selected={step === "time" || step === "confirm" ? date : null}
+              onSelect={(day) => {
+                setDate(day);
+                setStep("time");
+              }}
+            />
           )}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {days.map((d) => {
-              const active = d.getTime() === date.getTime();
-              return (
-                <button
-                  key={d.toISOString()}
-                  type="button"
-                  onClick={() => {
-                    setDate(d);
-                    setStep("time");
-                  }}
-                  className={`w-16 shrink-0 rounded-2xl px-2 py-2.5 text-center text-xs capitalize ${
-                    active ? "btn-accent font-semibold" : "card"
-                  }`}
-                >
-                  {formatShortDay(d)}
-                </button>
-              );
-            })}
-          </div>
         </section>
       )}
 

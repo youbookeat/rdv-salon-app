@@ -1,21 +1,62 @@
 import { format } from "date-fns";
+import { lastBookableDay } from "@/lib/open-days";
 import { prisma } from "@/lib/prisma";
-import { changePeriod, setOnlyOpenDays } from "./open-actions";
+import { changePeriod, setBookingMonths, setOnlyOpenDays } from "./open-actions";
 
 const FIELD = "w-full min-w-0 rounded-xl border border-neutral-300 px-3 py-2";
+const SECONDARY = "rounded-xl border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700";
 
-export async function OpenCard({
-  professional,
-}: {
-  professional: { id: string; onlyOpenDays: boolean };
-}) {
+type Professional = { id: string; onlyOpenDays: boolean; bookingMonths: number };
+
+export async function OpenCard({ professional }: { professional: Professional }) {
+  const last = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(lastBookableDay(professional.bookingMonths));
+
+  return (
+    <>
+      <section className="card space-y-2 rounded-2xl p-4">
+        <p className="text-sm font-medium">Réservation à l&apos;avance</p>
+        <p className="text-xs text-neutral-500">
+          Tes clientes peuvent réserver jusqu&apos;au {last}. Cette date avance d&apos;elle-même
+          chaque jour.
+        </p>
+        <form action={setBookingMonths} className="flex gap-2">
+          <select
+            // Remounts after saving, so the list shows the stored value.
+            key={professional.bookingMonths}
+            name="bookingMonths"
+            defaultValue={professional.bookingMonths}
+            aria-label="Nombre de mois à l'avance"
+            className={FIELD}
+          >
+            {[1, 2, 3, 6, 12].map((months) => (
+              <option key={months} value={months}>
+                {months} mois à l&apos;avance
+              </option>
+            ))}
+          </select>
+          <button type="submit" className={SECONDARY}>
+            Enregistrer
+          </button>
+        </form>
+      </section>
+
+      <OpenDates professional={professional} />
+    </>
+  );
+}
+
+async function OpenDates({ professional }: { professional: Professional }) {
   if (!professional.onlyOpenDays) {
     return (
       <section className="card space-y-2 rounded-2xl p-4">
         <p className="text-sm font-medium">Mes dates ouvertes</p>
         <p className="text-xs text-neutral-500">
-          Aujourd&apos;hui tes clientes peuvent réserver toute l&apos;année, selon tes horaires. Tu
-          peux n&apos;ouvrir que certaines périodes : tout le reste sera grisé.
+          Aujourd&apos;hui toutes les dates sont ouvertes, selon tes horaires. Tu peux n&apos;ouvrir
+          que certaines périodes : tout le reste sera grisé.
         </p>
         <form action={setOnlyOpenDays.bind(null, true)}>
           <button
@@ -65,19 +106,14 @@ export async function OpenCard({
           >
             Ouvrir
           </button>
-          <button
-            type="submit"
-            name="intent"
-            value="close"
-            className="rounded-xl border border-neutral-300 px-3 py-2.5 text-sm font-medium text-neutral-700"
-          >
+          <button type="submit" name="intent" value="close" className={SECONDARY}>
             Fermer
           </button>
         </div>
       </form>
       <form action={setOnlyOpenDays.bind(null, false)}>
         <button type="submit" className="text-xs text-neutral-500 underline">
-          Revenir à la réservation toute l&apos;année
+          Revenir à toutes les dates ouvertes
         </button>
       </form>
     </section>

@@ -29,6 +29,9 @@ model Professional {
   onlyOpenDays Boolean @default(false)
   openDays     OpenDay[]
 
+  // Clients can book this many months ahead, counted from today.
+  bookingMonths Int @default(2)
+
   services       Service[]
   clients        Client[]
   workingHours   WorkingHour[]

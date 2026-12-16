@@ -1,0 +1,1 @@
+ALTER TABLE "Professional" ADD COLUMN "bookingMonths" INTEGER NOT NULL DEFAULT 2;

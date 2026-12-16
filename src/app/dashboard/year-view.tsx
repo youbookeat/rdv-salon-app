@@ -18,7 +18,7 @@ export async function YearView({
   professional,
   day,
 }: {
-  professional: { id: string; onlyOpenDays: boolean };
+  professional: { id: string; onlyOpenDays: boolean; bookingMonths: number };
   day: Date;
 }) {
   const professionalId = professional.id;

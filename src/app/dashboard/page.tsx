@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { addDays, isValid, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { ConfirmButton } from "@/components/confirm-button";
-import { isDayOpen } from "@/lib/open-days";
+import { isDayOpen, lastBookableDay } from "@/lib/open-days";
 import { prisma } from "@/lib/prisma";
 import { formatDayLabel, formatPrice, formatTime, formatWeekdayShort } from "@/lib/format";
 import { requireProfessional } from "./actions.shared";
@@ -34,7 +34,8 @@ export default async function DashboardPage({
   }
 
   const nextDay = addDays(day, 1);
-  const isOpen = await isDayOpen(professional.id, day);
+  const isOpen = await isDayOpen(professional, day);
+  const tooFar = day > lastBookableDay(professional.bookingMonths);
   const prevKey = dateKey(addDays(day, -1));
   const nextKey = dateKey(addDays(day, 1));
   const todayKey = dateKey(new Date());
@@ -118,6 +119,12 @@ export default async function DashboardPage({
           );
         })}
       </div>
+
+      {tooFar && (
+        <p className="text-center text-xs text-neutral-500">
+          Au-delà de {professional.bookingMonths} mois : pas encore réservable en ligne.
+        </p>
+      )}
 
       {professional.onlyOpenDays && (
         <div className="card flex items-center justify-between gap-3 rounded-2xl p-3">

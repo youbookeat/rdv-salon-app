@@ -13,6 +13,14 @@ export async function setOnlyOpenDays(onlyOpenDays: boolean) {
   revalidatePath("/dashboard");
 }
 
+export async function setBookingMonths(formData: FormData) {
+  const professional = await requireProfessional();
+  const bookingMonths = Number(formData.get("bookingMonths"));
+  if (![1, 2, 3, 6, 12].includes(bookingMonths)) return;
+  await prisma.professional.update({ where: { id: professional.id }, data: { bookingMonths } });
+  revalidatePath("/dashboard");
+}
+
 export async function setDayOpen(day: string, open: boolean) {
   const professional = await requireProfessional();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;

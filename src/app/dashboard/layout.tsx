@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireProfessional } from "./actions.shared";
 import { DashboardNav } from "./nav";
 import { LogoutButton } from "./logout-button";
@@ -15,7 +16,12 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             <p className="text-xs leading-tight text-neutral-500">{professional.name}</p>
           </div>
         </div>
-        <LogoutButton />
+        <div className="flex items-center gap-3">
+          <Link href="/dashboard/account" className="text-xs font-medium text-neutral-600">
+            ⚙️ Mon compte
+          </Link>
+          <LogoutButton />
+        </div>
       </header>
 
       <main className="flex-1 px-4 pb-24 pt-4">{children}</main>

@@ -2,19 +2,24 @@ import { prisma } from "@/lib/prisma";
 import { minutesToHHMM, WEEKDAY_LABELS, formatDateTimeLong } from "@/lib/format";
 import { requireProfessional } from "../actions.shared";
 import { setWorkingHours, addBlock, deleteBlock } from "../actions";
+import { ConfirmButton } from "@/components/confirm-button";
 
-export default async function HoursPage() {
+export default async function HoursPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const { saved, error } = await searchParams;
   const professional = await requireProfessional();
 
   const [workingHours, blocks] = await Promise.all([
-    prisma.workingHour.findMany({ where: { professionalId: professional.id } }),
+    prisma.workingHour.findMany({ where: { professionalId: professional.id }, orderBy: { startMinutes: "asc" } }),
     prisma.availabilityBlock.findMany({
       where: { professionalId: professional.id, endAt: { gte: new Date() } },
       orderBy: { startAt: "asc" },
     }),
   ]);
 
-  const byWeekday = new Map(workingHours.map((wh) => [wh.weekday, wh]));
 
   return (
     <div className="space-y-8">
@@ -29,7 +34,10 @@ export default async function HoursPage() {
       <form action={setWorkingHours} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
         <p className="text-sm font-medium">Horaires habituels</p>
         {WEEKDAY_LABELS.map((label, weekday) => {
-          const wh = byWeekday.get(weekday);
+          const ranges = workingHours.filter((wh) => wh.weekday === weekday);
+          const first = ranges[0];
+          const last = ranges[ranges.length - 1];
+          const pause = ranges.length > 1;
           return (
             <div key={weekday} className="space-y-1.5 border-b border-neutral-100 pb-2 last:border-0">
               <div className="flex items-center justify-between">
@@ -38,7 +46,7 @@ export default async function HoursPage() {
                   <input
                     type="checkbox"
                     name={`closed-${weekday}`}
-                    defaultChecked={!wh}
+                    defaultChecked={!first}
                     className="h-4 w-4"
                   />
                   Fermé
@@ -48,20 +56,45 @@ export default async function HoursPage() {
                 <input
                   type="time"
                   name={`start-${weekday}`}
-                  defaultValue={wh ? minutesToHHMM(wh.startMinutes) : "09:00"}
+                  defaultValue={first ? minutesToHHMM(first.startMinutes) : "09:00"}
                   className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm"
                 />
                 <span className="text-neutral-400">–</span>
                 <input
                   type="time"
                   name={`end-${weekday}`}
-                  defaultValue={wh ? minutesToHHMM(wh.endMinutes) : "19:00"}
+                  defaultValue={last ? minutesToHHMM(last.endMinutes) : "19:00"}
+                  className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-12 shrink-0 text-xs text-neutral-500">Pause</span>
+                <input
+                  type="time"
+                  name={`pauseStart-${weekday}`}
+                  aria-label={`Début de pause ${label}`}
+                  defaultValue={pause ? minutesToHHMM(first.endMinutes) : ""}
+                  className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm"
+                />
+                <span className="text-neutral-400">–</span>
+                <input
+                  type="time"
+                  name={`pauseEnd-${weekday}`}
+                  aria-label={`Fin de pause ${label}`}
+                  defaultValue={pause ? minutesToHHMM(ranges[1].startMinutes) : ""}
                   className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm"
                 />
               </div>
             </div>
           );
         })}
+        {saved && <p role="status" className="text-sm text-green-700">Horaires enregistrés.</p>}
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            Horaires non enregistrés : vérifie que la fin est après le début et que la pause est dans
+            la journée.
+          </p>
+        )}
         <button
           type="submit"
           className="w-full rounded-xl bg-(--accent) px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
@@ -119,9 +152,12 @@ export default async function HoursPage() {
                 {block.reason && <p className="text-xs text-neutral-500">{block.reason}</p>}
               </div>
               <form action={deleteBlock.bind(null, block.id)}>
-                <button type="submit" className="text-xs font-medium text-red-600 active:text-red-800">
+                <ConfirmButton
+                  question="Supprimer cette période bloquée ?"
+                  className="text-xs font-medium text-red-600 active:text-red-800"
+                >
                   Supprimer
-                </button>
+                </ConfirmButton>
               </form>
             </li>
           ))}

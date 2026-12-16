@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { requireProfessional } from "../actions.shared";
 import { addClient, removeClient, restoreClient } from "../actions";
-import { CopyLinkButton } from "./copy-link-button";
+import { ConfirmButton } from "@/components/confirm-button";
+import { ShareLink } from "./share-link";
 
 export default async function ClientsPage() {
   const professional = await requireProfessional();
@@ -72,12 +73,20 @@ export default async function ClientsPage() {
                   <p className="text-xs text-neutral-500">{client.phone}</p>
                 </div>
                 <form action={removeClient.bind(null, client.id)}>
-                  <button type="submit" className="text-xs font-medium text-red-600 active:text-red-800">
+                  <ConfirmButton
+                    question={`Retirer ${client.firstName} ? Son lien de réservation ne fonctionnera plus.`}
+                    className="text-xs font-medium text-red-600 active:text-red-800"
+                  >
                     Retirer
-                  </button>
+                  </ConfirmButton>
                 </form>
               </div>
-              <CopyLinkButton token={client.token} />
+              <ShareLink
+                token={client.token}
+                firstName={client.firstName}
+                phone={client.phone}
+                businessName={professional.businessName}
+              />
             </li>
           ))}
         </ul>

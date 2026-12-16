@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { addDays, format, parseISO, startOfDay } from "date-fns";
+import { addDays, format, parseISO, startOfDay, startOfWeek } from "date-fns";
+import { ConfirmButton } from "@/components/confirm-button";
 import { prisma } from "@/lib/prisma";
-import { formatDayLabel, formatPrice, formatTime } from "@/lib/format";
+import { formatDayLabel, formatPrice, formatTime, formatWeekdayShort } from "@/lib/format";
 import { requireProfessional } from "./actions.shared";
 import { cancelAppointmentByProfessional } from "./actions";
 
@@ -22,6 +23,21 @@ export default async function DashboardPage({
   const prevKey = dateKey(addDays(day, -1));
   const nextKey = dateKey(addDays(day, 1));
   const todayKey = dateKey(new Date());
+
+  const monday = startOfWeek(day, { weekStartsOn: 1 });
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const weekAppointments = await prisma.appointment.findMany({
+    where: {
+      professionalId: professional.id,
+      status: "CONFIRMED",
+      startAt: { gte: monday, lt: addDays(monday, 7) },
+    },
+    select: { startAt: true },
+  });
+  const countByDay = new Map<string, number>();
+  for (const { startAt } of weekAppointments) {
+    countByDay.set(dateKey(startAt), (countByDay.get(dateKey(startAt)) ?? 0) + 1);
+  }
 
   const appointments = await prisma.appointment.findMany({
     where: {
@@ -58,6 +74,34 @@ export default async function DashboardPage({
         </Link>
       </div>
 
+      <div className="grid grid-cols-7 gap-1">
+        {weekDays.map((d) => {
+          const key = dateKey(d);
+          const selected = key === dateKey(day);
+          const count = countByDay.get(key) ?? 0;
+          return (
+            <Link
+              key={key}
+              href={`/dashboard?date=${key}`}
+              aria-label={`${formatDayLabel(d)} : ${count} rendez-vous`}
+              className={`flex flex-col items-center rounded-lg border py-1.5 ${
+                selected ? "border-(--accent) bg-(--accent)/10" : "border-neutral-200 bg-white"
+              }`}
+            >
+              <span className="text-[10px] uppercase text-neutral-400">
+                {formatWeekdayShort(d)}
+              </span>
+              <span className="text-sm font-medium">{d.getDate()}</span>
+              <span
+                className={`text-[10px] ${count ? "font-semibold text-(--accent)" : "text-transparent"}`}
+              >
+                {count}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
       <Link
         href={`/dashboard/new-appointment?date=${dateKey(day)}`}
         className="block w-full rounded-xl bg-(--accent) px-4 py-3 text-center text-sm font-medium text-white active:scale-[0.98]"
@@ -85,9 +129,12 @@ export default async function DashboardPage({
                   <p className="text-xs text-neutral-400">{formatPrice(appt.service.price)}</p>
                 </div>
                 <form action={cancelAppointmentByProfessional.bind(null, appt.id)}>
-                  <button type="submit" className="text-xs font-medium text-red-600 active:text-red-800">
+                  <ConfirmButton
+                    question={`Annuler le rendez-vous de ${appt.client.firstName} ?`}
+                    className="text-xs font-medium text-red-600 active:text-red-800"
+                  >
                     Annuler
-                  </button>
+                  </ConfirmButton>
                 </form>
               </div>
             </li>

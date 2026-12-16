@@ -10,6 +10,10 @@ export function formatDayLabel(date: Date) {
   }).format(date);
 }
 
+export function formatWeekdayShort(date: Date) {
+  return new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(date).replace(".", "");
+}
+
 export function formatShortDay(date: Date) {
   return new Intl.DateTimeFormat("fr-FR", {
     weekday: "short",

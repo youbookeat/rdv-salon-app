@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveClientByToken } from "@/lib/client-access";
+import { createAppointmentIfFree } from "@/lib/booking";
 import { getAvailableSlots, isSlotStillFree } from "@/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { sendMail } from "@/lib/mail";
@@ -41,15 +42,16 @@ export async function bookAppointmentAction(
 
   const endAt = new Date(startAt.getTime() + service.durationMinutes * 60000);
 
-  await prisma.appointment.create({
-    data: {
-      professionalId: client.professionalId,
-      serviceId,
-      clientId: client.id,
-      startAt,
-      endAt,
-    },
+  const created = await createAppointmentIfFree({
+    professionalId: client.professionalId,
+    serviceId,
+    clientId: client.id,
+    startAt,
+    endAt,
   });
+  if (!created) {
+    return { ok: false, message: "Ce créneau vient d'être pris, choisis-en un autre." };
+  }
 
   if (client.email) {
     await sendMail({
@@ -74,7 +76,7 @@ export async function cancelOwnAppointmentAction(token: string, appointmentId: s
   if (!client) return;
 
   await prisma.appointment.updateMany({
-    where: { id: appointmentId, clientId: client.id },
+    where: { id: appointmentId, clientId: client.id, startAt: { gt: new Date() } },
     data: { status: "CANCELLED" },
   });
 

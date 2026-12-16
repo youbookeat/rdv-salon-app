@@ -7,11 +7,11 @@ import { createManualAppointment } from "../actions";
 export default async function NewAppointmentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; conflict?: string }>;
 }) {
   const professional = await requireProfessional();
-  const { date } = await searchParams;
-  const defaultDate = date ?? format(new Date(), "yyyy-MM-dd");
+  const { date, conflict } = await searchParams;
+  const defaultDate = date || format(new Date(), "yyyy-MM-dd");
 
   const [clients, services] = await Promise.all([
     prisma.client.findMany({
@@ -32,6 +32,11 @@ export default async function NewAppointmentPage({
         </Link>
       </div>
       <h1 className="text-lg font-semibold">Ajouter un rendez-vous</h1>
+      {conflict && (
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          Ce créneau chevauche un autre rendez-vous. Choisis une autre heure.
+        </p>
+      )}
 
       {clients.length === 0 || services.length === 0 ? (
         <p className="text-sm text-neutral-500">

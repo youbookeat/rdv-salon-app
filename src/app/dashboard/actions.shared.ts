@@ -1,15 +1,17 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSessionProfessionalId } from "@/lib/session";
+import { getSession, passwordVersion } from "@/lib/session";
 
 export async function requireProfessional() {
-  const professionalId = await getSessionProfessionalId();
-  if (!professionalId) {
+  const session = await getSession();
+  if (!session) {
     redirect("/login");
   }
 
-  const professional = await prisma.professional.findUnique({ where: { id: professionalId } });
-  if (!professional) {
+  const professional = await prisma.professional.findUnique({
+    where: { id: session.professionalId },
+  });
+  if (!professional || passwordVersion(professional.passwordHash) !== session.passwordVersion) {
     redirect("/login");
   }
 

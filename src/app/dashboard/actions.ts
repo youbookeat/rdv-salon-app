@@ -3,7 +3,8 @@
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { addMinutes } from "date-fns";
+import { addMinutes, format } from "date-fns";
+import { createAppointmentIfFree } from "@/lib/booking";
 import { prisma } from "@/lib/prisma";
 import { destroySession } from "@/lib/session";
 import { sendMail } from "@/lib/mail";
@@ -85,6 +86,21 @@ export async function createService(formData: FormData) {
   revalidatePath("/dashboard/services");
 }
 
+export async function updateService(serviceId: string, formData: FormData) {
+  const professional = await requireProfessional();
+  const name = String(formData.get("name") ?? "").trim();
+  const durationMinutes = Number(formData.get("durationMinutes"));
+  const price = Number(formData.get("price"));
+
+  if (!name || !(durationMinutes > 0) || !(price >= 0)) return;
+
+  await prisma.service.updateMany({
+    where: { id: serviceId, professionalId: professional.id },
+    data: { name, durationMinutes, price },
+  });
+  revalidatePath("/dashboard/services");
+}
+
 export async function toggleServiceActive(serviceId: string) {
   const professional = await requireProfessional();
   const service = await prisma.service.findFirst({
@@ -118,9 +134,22 @@ export async function setWorkingHours(formData: FormData) {
 
     const startMinutes = hhmmToMinutes(start);
     const endMinutes = hhmmToMinutes(end);
-    if (endMinutes <= startMinutes) continue;
+    if (endMinutes <= startMinutes) redirect("/dashboard/hours?error=1");
 
-    rows.push({ professionalId: professional.id, weekday, startMinutes, endMinutes });
+    const pauseStart = String(formData.get(`pauseStart-${weekday}`) ?? "");
+    const pauseEnd = String(formData.get(`pauseEnd-${weekday}`) ?? "");
+    const day = { professionalId: professional.id, weekday };
+    if (!pauseStart && !pauseEnd) {
+      rows.push({ ...day, startMinutes, endMinutes });
+      continue;
+    }
+
+    const from = hhmmToMinutes(pauseStart);
+    const to = hhmmToMinutes(pauseEnd);
+    if (!pauseStart || !pauseEnd || !(startMinutes < from && from < to && to < endMinutes)) {
+      redirect("/dashboard/hours?error=1");
+    }
+    rows.push({ ...day, startMinutes, endMinutes: from }, { ...day, startMinutes: to, endMinutes });
   }
 
   await prisma.$transaction([
@@ -129,6 +158,7 @@ export async function setWorkingHours(formData: FormData) {
   ]);
 
   revalidatePath("/dashboard/hours");
+  redirect("/dashboard/hours?saved=1");
 }
 
 export async function addBlock(formData: FormData) {
@@ -167,27 +197,23 @@ export async function createManualAppointment(formData: FormData) {
     prisma.service.findFirst({ where: { id: serviceId, professionalId: professional.id, active: true } }),
   ]);
 
-  if (client && service && !Number.isNaN(startAt.getTime())) {
-    const endAt = addMinutes(startAt, service.durationMinutes);
+  if (!client || !service || Number.isNaN(startAt.getTime())) {
+    redirect("/dashboard/new-appointment");
+  }
 
-    const conflict = await prisma.appointment.findFirst({
-      where: {
-        professionalId: professional.id,
-        status: "CONFIRMED",
-        startAt: { lt: endAt },
-        endAt: { gt: startAt },
-      },
-    });
-
-    if (!conflict) {
-      await prisma.appointment.create({
-        data: { professionalId: professional.id, serviceId, clientId, startAt, endAt },
-      });
-    }
+  const created = await createAppointmentIfFree({
+    professionalId: professional.id,
+    serviceId,
+    clientId,
+    startAt,
+    endAt: addMinutes(startAt, service.durationMinutes),
+  });
+  if (!created) {
+    redirect(`/dashboard/new-appointment?date=${redirectDate}&conflict=1`);
   }
 
   revalidatePath("/dashboard");
-  redirect(redirectDate ? `/dashboard?date=${redirectDate}` : "/dashboard");
+  redirect(`/dashboard?date=${format(startAt, "yyyy-MM-dd")}`);
 }
 
 export async function cancelAppointmentByProfessional(appointmentId: string) {

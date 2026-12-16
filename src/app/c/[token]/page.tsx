@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getActiveClientByToken } from "@/lib/client-access";
 import { formatDateTimeLong, formatPrice } from "@/lib/format";
+import { ConfirmButton } from "@/components/confirm-button";
 import { BookingWizard } from "./booking-wizard";
 import { cancelOwnAppointmentAction } from "./actions";
 
@@ -61,9 +62,12 @@ export default async function ClientBookingPage({
                     <p className="text-xs text-neutral-400">{formatPrice(appt.service.price)}</p>
                   </div>
                   <form action={cancelOwnAppointmentAction.bind(null, token, appt.id)}>
-                    <button type="submit" className="text-xs font-medium text-red-600">
+                    <ConfirmButton
+                      question="Annuler ce rendez-vous ?"
+                      className="text-xs font-medium text-red-600"
+                    >
                       Annuler
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               </li>

@@ -23,6 +23,6 @@ export async function loginAction(_prevState: string | null, formData: FormData)
     return "Email ou mot de passe incorrect.";
   }
 
-  await createSession(professional.id);
+  await createSession(professional.id, professional.passwordHash);
   redirect("/dashboard");
 }

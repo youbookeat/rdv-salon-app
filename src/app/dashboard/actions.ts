@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addMinutes, format } from "date-fns";
 import { createAppointmentIfFree } from "@/lib/booking";
+import { internationalNumber } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { destroySession } from "@/lib/session";
 import { sendMail } from "@/lib/mail";
@@ -32,7 +33,17 @@ export async function addClient(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim() || null;
 
-  if (!firstName || !phone) return;
+  const number = internationalNumber(phone);
+  if (!firstName || number.length < 9) redirect("/dashboard/clients?error=phone");
+
+  // A blocked number must be unblocked on purpose, not slip back in as a new client.
+  const existing = await prisma.client.findMany({
+    where: { professionalId: professional.id },
+    select: { phone: true, status: true },
+  });
+  if (existing.some((c) => c.status === "REMOVED" && internationalNumber(c.phone) === number)) {
+    redirect("/dashboard/clients?error=blocked");
+  }
 
   const token = nanoid(24);
   const client = await prisma.client.create({
@@ -50,6 +61,7 @@ export async function addClient(formData: FormData) {
   }
 
   revalidatePath("/dashboard/clients");
+  redirect("/dashboard/clients");
 }
 
 export async function removeClient(clientId: string) {

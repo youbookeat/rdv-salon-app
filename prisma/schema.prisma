@@ -64,6 +64,15 @@ model AvailabilityBlock {
   createdAt      DateTime @default(now())
 }
 
+// Phone-number lookups, counted to stop someone trying numbers one after another.
+model LookupAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+}
+
 enum ClientStatus {
   ACTIVE
   REMOVED

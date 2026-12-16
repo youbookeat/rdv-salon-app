@@ -4,7 +4,12 @@ import { addClient, removeClient, restoreClient } from "../actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ShareLink } from "./share-link";
 
-export default async function ClientsPage() {
+export default async function ClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const professional = await requireProfessional();
 
   const clients = await prisma.client.findMany({
@@ -20,9 +25,18 @@ export default async function ClientsPage() {
       <div>
         <h1 className="text-lg font-semibold">Mes clientes</h1>
         <p className="text-sm text-neutral-500">
-          Seules les clientes ajoutées ici peuvent réserver en ligne.
+          Seules les clientes ajoutées ici peuvent réserver en ligne, avec leur numéro de
+          téléphone. Tu peux en bloquer une à tout moment.
         </p>
       </div>
+
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          {error === "blocked"
+            ? "Ce numéro est bloqué. Débloque la cliente en bas de page si tu veux l'accepter."
+            : "Entre un prénom et un numéro de téléphone complet."}
+        </p>
+      )}
 
       <form action={addClient} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
         <p className="text-sm font-medium">Ajouter une cliente</p>
@@ -74,10 +88,10 @@ export default async function ClientsPage() {
                 </div>
                 <form action={removeClient.bind(null, client.id)}>
                   <ConfirmButton
-                    question={`Retirer ${client.firstName} ? Son lien de réservation ne fonctionnera plus.`}
+                    question={`Bloquer ${client.firstName} ? Elle ne pourra plus réserver. Ses rendez-vous déjà pris restent au planning.`}
                     className="text-xs font-medium text-red-600 active:text-red-800"
                   >
-                    Retirer
+                    Bloquer
                   </ConfirmButton>
                 </form>
               </div>
@@ -94,7 +108,7 @@ export default async function ClientsPage() {
 
       {removed.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral-700">Clientes retirées ({removed.length})</p>
+          <p className="text-sm font-medium text-neutral-700">Clientes bloquées ({removed.length})</p>
           <ul className="space-y-2">
             {removed.map((client) => (
               <li
@@ -109,7 +123,7 @@ export default async function ClientsPage() {
                 </div>
                 <form action={restoreClient.bind(null, client.id)}>
                   <button type="submit" className="text-xs font-medium text-(--accent)">
-                    Réactiver
+                    Débloquer
                   </button>
                 </form>
               </li>

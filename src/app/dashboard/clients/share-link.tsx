@@ -1,16 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { internationalNumber } from "@/lib/phone";
 
 const BUTTON =
   "rounded-lg border border-neutral-200 py-2 text-xs font-medium text-neutral-600 active:bg-neutral-100";
-
-function internationalNumber(phone: string) {
-  const digits = phone.replace(/[^\d+]/g, "");
-  if (digits.startsWith("+")) return digits.slice(1);
-  if (digits.startsWith("00")) return digits.slice(2);
-  return digits.startsWith("0") ? `33${digits.slice(1)}` : digits;
-}
 
 export function ShareLink({
   token,

@@ -13,7 +13,7 @@ export default async function Home() {
       <div className="mx-auto w-full max-w-sm">
       <BrandMark />
       <h1 className="text-center text-3xl leading-tight font-semibold text-balance">
-        Prends rendez-vous au salon
+        Prends <span className="whitespace-nowrap">rendez-vous</span> au salon
       </h1>
       <p className="mt-2 mb-7 text-center text-sm text-neutral-500">Ongles et coiffure, en quelques secondes.</p>
 

@@ -131,6 +131,7 @@ model Appointment {
   startAt        DateTime
   endAt          DateTime
   status         AppointmentStatus @default(CONFIRMED)
+  comment        String?
   createdAt      DateTime          @default(now())
 
   @@index([professionalId, startAt])

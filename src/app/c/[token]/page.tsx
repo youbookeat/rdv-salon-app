@@ -67,6 +67,11 @@ export default async function ClientBookingPage({
                     <p className="text-sm font-medium">{appt.service.name}</p>
                     <p className="text-xs text-neutral-500">{formatDateTimeLong(appt.startAt)}</p>
                     <p className="text-xs text-neutral-400">{formatPrice(appt.service.price)}</p>
+                    {appt.comment && (
+                      <p className="mt-1 text-xs break-words whitespace-pre-line text-neutral-600">
+                        « {appt.comment} »
+                      </p>
+                    )}
                   </div>
                   <form action={cancelOwnAppointmentAction.bind(null, token, appt.id)}>
                     <ConfirmButton

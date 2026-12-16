@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { addMonths, format, getDaysInMonth, parseISO, startOfDay, startOfMonth } from "date-fns";
+import { COMMENT_MAX } from "@/lib/comment";
 import { formatPrice, formatShortDay, formatTime } from "@/lib/format";
 import { bookAppointmentAction, getSlotsAction } from "./actions";
 
@@ -116,6 +117,7 @@ export function BookingWizard({
   const [slots, setSlots] = useState<string[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -144,7 +146,7 @@ export function BookingWizard({
   async function handleConfirm() {
     if (!serviceId || !selectedSlot) return;
     setSubmitting(true);
-    const res = await bookAppointmentAction(token, serviceId, selectedSlot);
+    const res = await bookAppointmentAction(token, serviceId, selectedSlot, comment);
     setSubmitting(false);
     setResult(res);
     if (res.ok) {
@@ -156,6 +158,7 @@ export function BookingWizard({
     setStep("service");
     setServiceId(null);
     setSelectedSlot(null);
+    setComment("");
     setResult(null);
   }
 
@@ -275,6 +278,18 @@ export function BookingWizard({
             }).format(new Date(selectedSlot))}
           </p>
           <p className="text-sm text-neutral-500">{formatPrice(service.price)}</p>
+
+          <label className="block text-sm text-neutral-600">
+            Un commentaire ? (facultatif)
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              maxLength={COMMENT_MAX}
+              rows={3}
+              placeholder="Ex : une précision, une envie, un petit retard possible..."
+              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-neutral-900"
+            />
+          </label>
 
           {result && !result.ok && <p className="text-sm text-red-600">{result.message}</p>}
 

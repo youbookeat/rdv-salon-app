@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addMinutes, format } from "date-fns";
 import { createAppointmentIfFree } from "@/lib/booking";
+import { cleanComment } from "@/lib/comment";
 import { internationalNumber } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { destroySession } from "@/lib/session";
@@ -213,6 +214,7 @@ export async function createManualAppointment(formData: FormData) {
     clientId,
     startAt,
     endAt: addMinutes(startAt, service.durationMinutes),
+    comment: cleanComment(formData.get("comment")),
   });
   if (!created) {
     redirect(`/dashboard/new-appointment?date=${redirectDate}&conflict=1`);

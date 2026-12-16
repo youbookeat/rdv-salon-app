@@ -6,6 +6,7 @@ type NewAppointment = {
   clientId: string;
   startAt: Date;
   endAt: Date;
+  comment: string | null;
 };
 
 // The advisory lock serializes bookings per professional, so two people can't take the same slot.

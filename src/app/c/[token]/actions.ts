@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getActiveClientByToken } from "@/lib/client-access";
 import { createAppointmentIfFree } from "@/lib/booking";
+import { cleanComment } from "@/lib/comment";
 import { getAvailableSlots, isSlotStillFree } from "@/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { sendMail } from "@/lib/mail";
@@ -24,7 +25,8 @@ export async function getSlotsAction(token: string, serviceId: string, dateISO: 
 export async function bookAppointmentAction(
   token: string,
   serviceId: string,
-  startAtISO: string
+  startAtISO: string,
+  comment: string
 ): Promise<{ ok: boolean; message: string }> {
   const client = await getActiveClientByToken(token);
   if (!client) return { ok: false, message: "Accès non reconnu." };
@@ -48,6 +50,7 @@ export async function bookAppointmentAction(
     clientId: client.id,
     startAt,
     endAt,
+    comment: cleanComment(comment),
   });
   if (!created) {
     return { ok: false, message: "Ce créneau vient d'être pris, choisis-en un autre." };

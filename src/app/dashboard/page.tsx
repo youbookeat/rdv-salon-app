@@ -167,6 +167,11 @@ export default async function DashboardPage({
                     {appt.client.firstName} {appt.client.lastName} · {appt.client.phone}
                   </p>
                   <p className="text-xs text-neutral-400">{formatPrice(appt.service.price)}</p>
+                  {appt.comment && (
+                    <p className="badge-accent mt-2 rounded-lg px-2 py-1 text-sm break-words whitespace-pre-line">
+                      {appt.comment}
+                    </p>
+                  )}
                 </div>
                 <form action={cancelAppointmentByProfessional.bind(null, appt.id)}>
                   <ConfirmButton

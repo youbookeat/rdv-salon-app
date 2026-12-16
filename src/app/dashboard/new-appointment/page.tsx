@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { format } from "date-fns";
+import { COMMENT_MAX } from "@/lib/comment";
 import { prisma } from "@/lib/prisma";
 import { requireProfessional } from "../actions.shared";
 import { createManualAppointment } from "../actions";
@@ -84,6 +85,19 @@ export default async function NewAppointmentPage({
               name="startAt"
               required
               defaultValue={`${defaultDate}T10:00`}
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="comment" className="mb-1 block text-sm font-medium text-neutral-700">
+              Commentaire (facultatif)
+            </label>
+            <textarea
+              id="comment"
+              name="comment"
+              maxLength={COMMENT_MAX}
+              rows={3}
               className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
           </div>
